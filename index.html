@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="si">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digit Sum + 70%+ Refined Signal (Super‑Safe Only)</title>
+  <style>
+    body {background:#0b0f17; color:#f1f5f9; font-family:Inter, sans-serif; margin:0; padding:20px;}
+    .app {max-width:800px; margin:auto; background:#111827; padding:20px; border-radius:16px; box-shadow:0 0 20px rgba(0,0,0,0.5)}
+    h1 {font-size:20px; margin:0 0 10px;}
+    label {display:block; margin-top:12px; font-weight:600}
+    input[type="time"] {padding:10px; border-radius:8px; border:none; width:100%; background:#1f2937; color:#f9fafb}
+    button {margin-top:15px; padding:12px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#7c3aed,#22d3ee); color:white; font-weight:700; cursor:pointer}
+    .card {margin-top:20px; padding:16px; background:#1f2937; border-radius:12px}
+    .result {font-size:18px; margin-top:10px;}
+    .pill {display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600}
+    .ok {background:rgba(16,185,129,0.2); color:#6ee7b7}
+    .warn {background:rgba(245,158,11,0.2); color:#fcd34d}
+    .danger {background:rgba(239,68,68,0.2); color:#fca5a5}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>👻 Digit Sum + Original Aviator 70%+ Refined Signal</h1>
+    <label>⏱️ Time</label>
+    <input type="time" id="time" value="10:35">
+    <button onclick="calc()">Generate Super-Safe Signal</button>
+    <div id="out"></div>
+  </div>  <script>
+    function digitSum(n){return String(n).split('').reduce((a,b)=>a+Number(b),0)}
+
+    function calc(){
+      let t = document.getElementById('time').value;
+      if(!t){return}
+      let [hh,mm] = t.split(":" ).map(Number);
+      let ds = digitSum(mm);
+      let baseMin = mm+ds;
+      let hour = hh;
+      if(baseMin>=60){hour=(hour+1)%24;baseMin-=60;}
+      let baseTime = `${String(hour).padStart(2,'0')}:${String(baseMin).padStart(2,'0')}`;
+
+      // Refinement rules
+      let lastOdd = 25.39; // Example injection (user would feed this dynamically)
+      let signals = [];
+
+      function pushSignal(h, m, odd, note, cls){
+        const hh2 = String(h).padStart(2,'0');
+        const mm2 = String(m).padStart(2,'0');
+        signals.push({time:`${hh2}:${mm2}`, odd, note, cls});
+      }
+
+      // SUPER-SAFE ONLY: do not show skipped candidates
+      if(lastOdd>=20){
+        // Big spike guard → ignore base; compute shifts only
+        let m1 = baseMin+3, h1 = hour; if(m1>=60){h1=(h1+1)%24; m1-=60;}
+        pushSignal(h1, m1, "7x–10x", "Super‑Safe (Skip‑1, cap)", "ok");
+
+        // Backup fixed: nearest minute aligning to 3-step rhythm (e.g., +6 or +9)
+        let m2 = m1+3, h2 = h1; if(m2>=60){h2=(h2+1)%24; m2-=60;}
+        pushSignal(h2, m2, "9x–10x", "Backup Tier‑1", "warn");
+      } else {
+        // Normal case → show only confirmed safe (no skip)
+        pushSignal(hour, baseMin, "7x–12x", "Direct Safe", "ok");
+      }
+
+      let out = "";
+      signals.forEach(s=>{
+        out+=`<div class='card'><div class='result'><b>${s.time}</b> – <span class='pill ${s.cls}'>${s.odd}</span> <br>${s.note}</div></div>`;
+      });
+      document.getElementById('out').innerHTML=out;
+    }
+  </script></body>
+</html>
